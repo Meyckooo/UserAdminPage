@@ -167,15 +167,42 @@
     SELECT DISTINCT YEAR(birth_date) as birth_year
     from patients
     WHERE birth_year
-    order by birth_year;
+    ORDER BY birth_year;
 
-    2
+    2. Show unique first names from the patients table which only occurs once in the list. For example, if two or more people are named 'John' in the first_name column then don't include their name in the output list. If only 1 person is named 'Leo' then include them in the output.
 
-    3.
+    QUERY SOLUTION:
 
-    4.
+    SELECT first_name
+    from patients
+    GROUP BYfirst_name
+    having count (first_name) = 1;
 
-    5.
+    3. Show patient_id and first_name from patients where their first_name start and ends with 's' and is at least 6 characters long.
+
+    QUERY SOLUTION:
+
+    SELECT patient_id, first_name
+    from patients
+    WHERE first_name like 's____%s';
+
+    4. Show patient_id, first_name, last_name from patients whos diagnosis is 'Dementia'. Primary diagnosis is stored in the admissions table.
+
+    QUERY SOLUTION:
+
+    SELECT DISTINCT pat.patient_id, first_name, last_name
+    from patients pat
+    join admissions ad ON ad.patient_id = pat.patient_id
+    WHERE ad.diagnosis = 'Dementia'
+    ;
+
+    5. Display every patient's first_name. Order the list by the length of each name and then by alphabetically.
+
+    QUERY SOLUTION:
+
+    SELECT first_name
+    FROM patients
+    ORDER BY LEN(first_name), first_name;
 
     6. Show the total amount of male patients and the total amount of female patients in the patients table. Display the two results in the same row. 
 
@@ -184,3 +211,109 @@
     SELECT
     (SELECT COUNT(*) from patients WHERE gender ='M') as male_count,
     (SELECT COUNT(*) from patients WHERE gender ='F') as female_count;
+
+    7. Show first and last name, allergies from patients which have allergies to either 'Penicillin' or 'Morphine'. Show results ordered ascending by allergies then by first_name then by last_name.
+
+    QUERY SOLUTION:
+
+    SELECt first_name, last_name, allergies
+    FROM patients
+    WHERE allergies IN ('Penicillin', 'Morphine')
+    ORDER BY allergies asc, first_name asc, last_name asc;
+
+    8. Show patient_id, diagnosis from admissions. Find patients admitted multiple times for the same diagnosis.
+
+    QUERY SOLUTION:
+    
+    SELECT patient_id, diagnosis
+    FROM admissions
+    GROUP BYpatient_id, diagnosis
+    having COUNT (*) > 1;
+
+    9. Show the city and the total number of patients in the city. Order from most to least patients and then by city name ascending.
+
+    QUERY SOLUTION:
+
+    SELECT city, COUNT(*) as num_patients
+    from patients
+    GROUP BYcity
+    ORDER BY num_patients DESC, city asc
+    ;
+
+    10. Show first name, last name and role of every person that is either patient or doctor. The roles are either "Patient" or "Doctor"
+
+    QUERY SOLUTION:
+    
+    SELECT first_name, last_name, 'Patient' as role from patients
+    union ALL
+    select first_name, last_name, 'Doctor' As Role From doctors
+    ;
+
+    11. Show all allergies ordered by popularity. Remove NULL values from query.
+    
+    QUERY SOLUTION:
+
+    SELECT allergies, count(*) as total_diagnosis
+    FROM patients
+    WHERE allergies is not NULL
+    GROUP BYallergies
+    ORDER BY total_diagnosis desc;
+
+    12. Show all patient's first_name, last_name, and birth_date who were born in the 1970s decade. Sort the list starting from the earliest birth_date.
+
+    QUERY SOLUTION:
+
+    SELECT first_name, last_name, birth_date
+    FROM patients
+    WHERE year(birth_date) between 1970 and 1979
+    ORDER BY birth_date asc
+    ;
+
+    12. We want to display each patient's full name in a single column. Their last_name in all upper letters must appear first, then first_name in all lower case letters. Separate the last_name and first_name with a comma. Order the list by the first_name in decending order
+    EX: SMITH,jane
+
+    QUERY SOLUTION:
+
+    SELECT CONCAT(UPPER(last_name), ',' , LOWER(first_name)) as new_name_format
+    FROM patients
+    ORDER BY first_name desc;
+
+    13. Show the province_id(s), sum of height; where the total sum of its patient's height is greater than or equal to 7,000.
+
+    QUERY SOLUTION:
+
+    SELECT 
+    province_id, 
+    SUM(height) as sum_height
+    FROM patients
+    GROUP BY province_id
+    HAVING sum_height >= 7000;
+
+    12. Show the difference between the largest weight and smallest weight for patients with the last name 'Maroni'
+
+    QUERY SOLUTION:
+
+    SELECT MAX(weight) - min(weight) as weight_delta
+    FROM patients
+    WHERE last_name = 'Maroni';
+
+    13. Show all of the days of the month (1-31) and how many admission_dates occurred on that day. Sort by the day with most admissions to least admissions.
+
+    QUERY SOLUTION
+
+    SELECT DAY(admission_date) as day_number , COUNT(*) as number_of_admissions
+    FROM admissions
+    GROUP by day_number
+    ORDER by number_of_admissions desc
+    ;
+
+    14. Show all columns for patient_id 542's most recent admission_date.
+
+    QUERY SOLUTION
+
+    SELECT patient_id, admission_date, discharge_date, diagnosis, attending_doctor_id
+    FROM admissions
+    WHERE patient_id = 542
+    GROUP by patient_id
+    HAVING max(admission_date)
+    ;
