@@ -245,8 +245,8 @@
     QUERY SOLUTION:
     
     SELECT first_name, last_name, 'Patient' as role from patients
-    union ALL
-    select first_name, last_name, 'Doctor' As Role From doctors
+    UNION ALL
+    SELECT first_name, last_name, 'Doctor' As Role From doctors
     ;
 
     11. Show all allergies ordered by popularity. Remove NULL values from query.
@@ -317,3 +317,58 @@
     GROUP by patient_id
     HAVING max(admission_date)
     ;
+
+    14. Show patient_id, attending_doctor_id, and diagnosis for admissions that match one of the two criteria:
+        1. patient_id is an odd number and attending_doctor_id is either 1, 5, or 19.
+        2. attending_doctor_id contains a 2 and the length of patient_id is 3 characters.
+
+    QUERY SOLUTION
+
+    SELECT 
+    patient_id, 
+    attending_doctor_id, 
+    diagnosis
+    FROM admissions
+    WHERE 
+        (attending_doctor_id IN (1, 5, 19) AND patient_id % 2 != 0)
+        OR 
+        (attending_doctor_id LIKE '%2%' AND LEN(patient_id) = 3);
+
+    15. Show first_name, last_name, and the total number of admissions attended for each doctor. Every admission has been attended by a doctor.
+
+    QUERY SOLUTION
+
+    SELECT
+    first_name,
+    last_name,
+    COUNT(*) as admissions_total
+    FROM admissions a
+    JOIN doctors doc on doc.doctor_id = a.attending_doctor_id
+    GROUP BY attending_doctor_id;
+
+    16. For each doctor, display their id, full name, and the first and last admission date they attended.
+
+    QUERY SOLUTION
+
+    SELECT 
+    doctor_id, 
+    CONTACT(first_name,' ', last_name) as full_name, 
+    MIN(admission_date) as first_admission_date, 
+    MAX(admission_date) as last_admission_date
+    FROM admissions ad
+    JOIN doctors doc ON doc.doctor_id = ad.attending_doctor_id
+    GROUP BY attending_doctor_id
+    ;
+
+    17. Display the total amount of patients for each province. Order by descending.
+
+    QUERY SOLUTION
+    
+    SELECT province_name, COUNT(*) as patient_count
+    FROM patients pat
+    JOIN province_names pn ON pn.province_id = pat.province_id
+    GROUP by pn.province_name
+    order by patient_count desc
+    ;
+
+    18. 
